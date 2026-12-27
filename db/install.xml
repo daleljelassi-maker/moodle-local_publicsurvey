@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/publicsurvey/db" VERSION="20261227" COMMENT="Sondages">
+  <TABLES>
+
+    <TABLE NAME="local_publicsurvey_campaign" COMMENT="Campagnes de sondage">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="nom" TYPE="char" LENGTH="255" NOTNULL="true"/>
+        <FIELD NAME="description" TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="datedebut" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="datefin" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="etat" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="brouillon" COMMENT="brouillon|publie|ferme"/>
+        <FIELD NAME="token" TYPE="char" LENGTH="40" NOTNULL="true"/>
+        <FIELD NAME="uneparip" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="temoin_duree" TYPE="int" LENGTH="10" NOTNULL="false" COMMENT="duree estimee en minutes"/>
+        <FIELD NAME="message_fin" TYPE="text" NOTNULL="false" COMMENT="message de remerciement affiche apres l'envoi"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="token" UNIQUE="true" FIELDS="token"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="local_publicsurvey_section" COMMENT="Sections d'une campagne">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="campaignid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="titre" TYPE="char" LENGTH="255" NOTNULL="true"/>
+        <FIELD NAME="ordre" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="campaignid" TYPE="foreign" FIELDS="campaignid" REFTABLE="local_publicsurvey_campaign" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="local_publicsurvey_question" COMMENT="Questions d'une section">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="sectionid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="question" TYPE="text" NOTNULL="true"/>
+        <FIELD NAME="type" TYPE="char" LENGTH="20" NOTNULL="true" COMMENT="radio|checkbox|select|note|texte|zonetexte"/>
+        <FIELD NAME="obligatoire" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="ordre" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="condition_questionid" TYPE="int" LENGTH="10" NOTNULL="false" COMMENT="afficher seulement si cette question a une certaine reponse"/>
+        <FIELD NAME="condition_valeur" TYPE="char" LENGTH="255" NOTNULL="false"/>
+        <FIELD NAME="is_filter" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="utilisable comme filtre croise dans les statistiques"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="sectionid" TYPE="foreign" FIELDS="sectionid" REFTABLE="local_publicsurvey_section" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="local_publicsurvey_option" COMMENT="Choix possibles d'une question">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="texte" TYPE="char" LENGTH="255" NOTNULL="true"/>
+        <FIELD NAME="ordre" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="local_publicsurvey_question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="local_publicsurvey_response" COMMENT="Une soumission complete du sondage">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="campaignid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="iphash" TYPE="char" LENGTH="64" NOTNULL="false" COMMENT="Keyed hash of the address, only for the one answer option"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="campaignid" TYPE="foreign" FIELDS="campaignid" REFTABLE="local_publicsurvey_campaign" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="local_publicsurvey_answer" COMMENT="Reponse a une question dans une soumission">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="responseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="valeur" TYPE="text" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="responseid" TYPE="foreign" FIELDS="responseid" REFTABLE="local_publicsurvey_response" REFFIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="local_publicsurvey_question" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>
